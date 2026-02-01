@@ -109,6 +109,7 @@ private:
   void number();
   char peekNext();
   void identifier();
+  void multiline_comment();
 };
 
 } // namespace Scanner

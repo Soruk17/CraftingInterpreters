@@ -23,6 +23,8 @@ std::ostream &Scanner::operator<<(std::ostream &os, TokenType type) {
     return os << "MINUS";
   case TokenType::PLUS:
     return os << "PLUS";
+  case TokenType::SEMICOLON:
+    return os << "SEMICOLON";
   case TokenType::SLASH:
     return os << "SLASH";
   case TokenType::STAR:
@@ -151,7 +153,9 @@ void Scanner::Scanner::scan_token() {
     add_token(TokenType::STAR);
     break;
   case '/':
-    if (match('/')) {
+    if (match('*')) {
+      multiline_comment();
+    } else if (match('/')) {
       while (peek() != '\n' && !source_end())
         advance();
     } else {
@@ -260,4 +264,17 @@ void Scanner::Scanner::identifier() {
     t = {TokenType::IDENTIFIER};
   }
   add_token(t);
+}
+
+void Scanner::Scanner::multiline_comment() {
+  while (!source_end() && !(peek() == '*' && peekNext() == '/')) {
+    char c = advance();
+    if (c == '/' && match('*')) multiline_comment();
+    if (c == '\n') ++line;
+  }
+  if (source_end()) {
+    helper::error(line, "Multi Line comment not closed\n");
+    return;
+  }
+  advance(); advance();
 }
